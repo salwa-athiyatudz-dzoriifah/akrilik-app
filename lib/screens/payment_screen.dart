@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -60,10 +59,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
   String? _qrError;
 
   @override
-void initState() {
-  super.initState();
-  _loadLocalQrAsset();
-}
+  void initState() {
+    super.initState();
+    _loadLocalQrAsset();
+  }
 
   Future<void> _fetchQrImage() async {
     setState(() {
@@ -251,61 +250,43 @@ void initState() {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
-            // ignore: deprecated_member_use
-            RadioListTile<String>(
-              value: 'QRIS',
-
+            RadioGroup<String>(
               groupValue: metode,
-
-              onChanged: (value) {
+              onChanged: (String? value) {
+                if (value == null) return;
                 setState(() {
-                  metode = value!;
+                  metode = value;
                 });
               },
-
-              title: const Text('QRIS'),
-
-              secondary: const Icon(Icons.qr_code, color: Colors.pinkAccent),
-            ),
-
-            // ignore: deprecated_member_use
-            RadioListTile<String>(
-              value: 'Transfer Bank',
-
-              groupValue: metode,
-
-              onChanged: (value) {
-                setState(() {
-                  metode = value!;
-                });
-              },
-
-              title: const Text('Transfer Bank'),
-
-              secondary: const Icon(
-                Icons.account_balance,
-                color: Colors.pinkAccent,
+              child: Column(
+                children: [
+                  RadioListTile<String>(
+                    value: 'QRIS',
+                    title: const Text('QRIS'),
+                    secondary: const Icon(
+                      Icons.qr_code,
+                      color: Colors.pinkAccent,
+                    ),
+                  ),
+                  RadioListTile<String>(
+                    value: 'Transfer Bank',
+                    title: const Text('Transfer Bank'),
+                    secondary: const Icon(
+                      Icons.account_balance,
+                      color: Colors.pinkAccent,
+                    ),
+                  ),
+                  RadioListTile<String>(
+                    value: 'Bayar di Toko',
+                    title: const Text('Bayar di Toko'),
+                    secondary: const Icon(
+                      Icons.store,
+                      color: Colors.pinkAccent,
+                    ),
+                    enabled: widget.layanan == 'Ambil di Toko',
+                  ),
+                ],
               ),
-            ),
-
-            // ignore: deprecated_member_use
-            RadioListTile<String>(
-              value: 'Bayar di Toko',
-
-              groupValue: metode,
-
-              // only allow "Bayar di Toko" if layanan is 'Ambil di Toko'
-              onChanged: widget.layanan == 'Ambil di Toko'
-                  ? (value) {
-                      setState(() {
-                        metode = value!;
-                      });
-                    }
-                  : null,
-
-              title: const Text('Bayar di Toko'),
-
-              secondary: const Icon(Icons.store, color: Colors.pinkAccent),
             ),
 
             if (widget.layanan != 'Ambil di Toko')
@@ -442,6 +423,7 @@ void initState() {
                             await Clipboard.setData(
                               ClipboardData(text: bankAccountNumber),
                             );
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Nomor rekening disalin'),

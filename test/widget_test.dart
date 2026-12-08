@@ -19,6 +19,8 @@ void main() {
       'name': 'Buket Bunga Mawar Fresh',
       'category': 'Buket',
       'price': 150000,
+      'image': 'assets/images/default/default_product.jpg',
+      'description': 'Buket mawar fresh dengan desain elegan dan harum.',
       'type': 'Jual',
       'icon': Icons.local_florist,
     };

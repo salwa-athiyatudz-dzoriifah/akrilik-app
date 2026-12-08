@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'detail_produk_screen.dart';
 import '../data/products.dart';
+import 'detail_produk_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Athiya Creative Studio',
+          'Katalog Produk',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
 

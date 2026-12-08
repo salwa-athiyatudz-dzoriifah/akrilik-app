@@ -13,7 +13,15 @@ class DetailProdukScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int harga = product['price'];
+    final String namaProduk = (product['name'] as String?) ?? 'Produk';
+    final String kategoriProduk = (product['category'] as String?) ?? 'Umum';
+    final int harga = (product['price'] as int?) ?? 0;
+    final String imageProduk =
+        (product['image'] as String?) ??
+        'assets/images/default/default_product.jpg';
+    final String deskripsiProduk =
+        (product['description'] as String?) ??
+        'Deskripsi produk belum tersedia.';
 
     return Scaffold(
       appBar: AppBar(
@@ -42,7 +50,7 @@ class DetailProdukScreen extends StatelessWidget {
               ),
 
               child: Image.asset(
-                product['image'],
+                imageProduk,
                 width: 100,
                 height: 100,
                 fit: BoxFit.contain,
@@ -55,7 +63,7 @@ class DetailProdukScreen extends StatelessWidget {
 
             // NAMA
             Text(
-              product['name'],
+              namaProduk,
 
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
@@ -64,7 +72,7 @@ class DetailProdukScreen extends StatelessWidget {
 
             // KATEGORI
             Text(
-              product['category'],
+              kategoriProduk,
 
               style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
             ),
@@ -93,7 +101,7 @@ class DetailProdukScreen extends StatelessWidget {
             const SizedBox(height: 8),
 
             Text(
-              product['description'],
+              deskripsiProduk,
 
               style: const TextStyle(fontSize: 16, height: 1.5),
             ),
