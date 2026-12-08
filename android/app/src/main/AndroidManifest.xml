@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="bucket_akrilik_app"
+        android:label="Athiya BloomDesk"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -1,66 +1,153 @@
+
 import 'package:flutter/material.dart';
+import 'database/database_helper.dart';
 
 class CartData {
   static final ValueNotifier<List<Map<String, dynamic>>> cart =
       ValueNotifier<List<Map<String, dynamic>>>([]);
 
-  static void addProduct(Map<String, dynamic> product) {
-    final existingIndex = cart.value.indexWhere(
-      (item) => item['id'] == product['id'],
+  // MENAMBAHKAN PRODUK KE KERANJANG
+  static Future<void> addProduct(
+    Map<String, dynamic> product,
+  ) async {
+    final dbProducts =
+        await DatabaseHelper.instance.getAllProducts();
+
+    final result = dbProducts.where(
+      (item) => item['id'].toString() ==
+          product['id'].toString(),
     );
 
-    if (existingIndex != -1) {
-      final current = cart.value[existingIndex];
-      final quantity = (current['quantity'] as int?) ?? 1;
-      current['quantity'] = quantity + 1;
-      cart.value = [...cart.value];
-      return;
+    if (result.isEmpty) {
+      throw Exception('Produk tidak ditemukan');
     }
 
-    cart.value = [
-      ...cart.value,
-      {...product, 'quantity': 1},
-    ];
+    final produkDatabase = result.first;
+    final stok = produkDatabase['stock'] as int;
+
+    final index = cart.value.indexWhere(
+      (item) => item['id'].toString() ==
+          product['id'].toString(),
+    );
+
+    final jumlahSaatIni = index == -1
+        ? 0
+        : cart.value[index]['quantity'] as int;
+
+    if (jumlahSaatIni + 1 > stok) {
+      throw Exception(
+        stok <= 0
+            ? 'Stok produk sedang habis'
+            : 'Stok produk tidak mencukupi',
+      );
+    }
+
+    if (index != -1) {
+      final updated = [...cart.value];
+
+      updated[index] = {
+        ...updated[index],
+        'quantity': jumlahSaatIni + 1,
+      };
+
+      cart.value = updated;
+    } else {
+      cart.value = [
+        ...cart.value,
+        {
+          ...produkDatabase,
+          'quantity': 1,
+        },
+      ];
+    }
   }
 
-  static void increaseProduct(dynamic id) {
-    final index = cart.value.indexWhere((item) => item['id'] == id);
+  // MENAMBAH JUMLAH PRODUK
+  static Future<void> increaseProduct(dynamic id) async {
+    final index = cart.value.indexWhere(
+      (item) => item['id'].toString() == id.toString(),
+    );
+
     if (index == -1) return;
 
-    final current = cart.value[index];
-    current['quantity'] = ((current['quantity'] as int?) ?? 1) + 1;
-    cart.value = [...cart.value];
+    final dbProducts =
+        await DatabaseHelper.instance.getAllProducts();
+
+    final result = dbProducts.where(
+      (item) => item['id'].toString() == id.toString(),
+    );
+
+    if (result.isEmpty) {
+      throw Exception('Produk tidak ditemukan');
+    }
+
+    final stok = result.first['stock'] as int;
+    final jumlahSaatIni =
+        cart.value[index]['quantity'] as int;
+
+    if (jumlahSaatIni + 1 > stok) {
+      throw Exception('Stok produk tidak mencukupi');
+    }
+
+    final updated = [...cart.value];
+
+    updated[index] = {
+      ...updated[index],
+      'quantity': jumlahSaatIni + 1,
+    };
+
+    cart.value = updated;
   }
 
+  // MENGURANGI JUMLAH PRODUK
   static void decreaseProduct(dynamic id) {
-    final index = cart.value.indexWhere((item) => item['id'] == id);
+    final index = cart.value.indexWhere(
+      (item) => item['id'].toString() == id.toString(),
+    );
+
     if (index == -1) return;
 
-    final current = cart.value[index];
-    final quantity = ((current['quantity'] as int?) ?? 1) - 1;
+    final updated = [...cart.value];
+
+    final quantity =
+        (updated[index]['quantity'] as int) - 1;
 
     if (quantity <= 0) {
-      removeProduct(id);
-      return;
+      updated.removeAt(index);
+    } else {
+      updated[index] = {
+        ...updated[index],
+        'quantity': quantity,
+      };
     }
 
-    current['quantity'] = quantity;
-    cart.value = [...cart.value];
+    cart.value = updated;
   }
 
+  // MENGHAPUS PRODUK DARI KERANJANG
   static void removeProduct(dynamic id) {
-    cart.value = cart.value.where((item) => item['id'] != id).toList();
+    cart.value = cart.value
+        .where(
+          (item) => item['id'].toString() != id.toString(),
+        )
+        .toList();
   }
 
+  // MENGHITUNG TOTAL BELANJA
   static int getTotal() {
     int total = 0;
 
     for (final item in cart.value) {
-      final price = (item['price'] as num?)?.toInt() ?? 0;
-      final quantity = (item['quantity'] as int?) ?? 1;
-      total += price * quantity;
+      total +=
+          (item['price'] as num).toInt() *
+          (item['quantity'] as int);
     }
 
     return total;
+  }
+
+  // MENGOSONGKAN KERANJANG
+  static void clearCart() {
+    cart.value = [];
   }
 }

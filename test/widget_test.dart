@@ -8,7 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:bucket_akrilik_app/screens/detail_produk_screen.dart';
+import 'package:bucket_akrilik_app/screens/products_detail_screen.dart';
 
 void main() {
   testWidgets('DetailProdukScreen renders product info', (

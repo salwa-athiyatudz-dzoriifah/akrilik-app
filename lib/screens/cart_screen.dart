@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../cart_data.dart';
-import 'order_screen.dart';
+import 'orders/order_screen.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -18,7 +18,7 @@ class CartScreen extends StatelessWidget {
           'Keranjang',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.pinkAccent,
+        backgroundColor: const Color(0xFF5B7C99),
         foregroundColor: Colors.white,
       ),
       body: ValueListenableBuilder<List<Map<String, dynamic>>>(
@@ -140,8 +140,26 @@ class CartScreen extends StatelessWidget {
                                         ),
                                       ),
                                       IconButton(
-                                        onPressed: () {
-                                          CartData.increaseProduct(productId);
+                                        onPressed: () async {
+                                          try {
+                                            await CartData.increaseProduct(
+                                              productId,
+                                            );
+                                          } catch (e) {
+                                            if (!context.mounted) return;
+
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      e.toString().replaceFirst(
+                                                        'Exception: ',
+                                                        '',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                          }
                                         },
                                         icon: const Icon(
                                           Icons.add_circle_outline,
@@ -170,7 +188,7 @@ class CartScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFFF8EAF0),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.grey.withAlpha((255 * 0.2).round()),
@@ -215,7 +233,7 @@ class CartScreen extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.pinkAccent,
+                          backgroundColor: const Color(0xFFD98A9C),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                           shape: RoundedRectangleBorder(
